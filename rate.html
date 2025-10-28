@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>簡易為替変換</title>
+</head>
+<body>
+  <h2>為替変換（JPY ⇄ KRW / SGD）</h2>
+
+  <input type="number" id="amount" placeholder="金額を入力">
+  <select id="from">
+    <option value="JPY">JPY（円）</option>
+    <option value="KRW">KRW（ウォン）</option>
+    <option value="SGD">SGD（シンガポールドル）</option>
+  </select>
+  →
+  <select id="to">
+    <option value="KRW">KRW（ウォン）</option>
+    <option value="JPY">JPY（円）</option>
+    <option value="SGD">SGD（シンガポールドル）</option>
+  </select>
+  <button id="convert">変換</button>
+
+  <p id="result"></p>
+
+<script>
+const key = "d66b329c7dd80ebd26d5f927"; // ← ExchangeRate API のキーを入れる
+
+document.getElementById("convert").onclick = () => {
+  const amount = document.getElementById("amount").value;
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const result = document.getElementById("result");
+
+  if (!amount) {
+    result.textContent = "金額を入力してください";
+    return;
+  }
+
+  fetch(`https://v6.exchangerate-api.com/v6/${key}/latest/${from}`)
+    .then(res => res.json())
+    .then(data => {
+      const rate = data.conversion_rates[to];
+      const converted = (amount * rate).toFixed(2);
+      result.textContent = `${amount} ${from} = ${converted} ${to}`;
+    })
+    .catch(() => result.textContent = "通信エラー");
+};
+</script>
+</body>
+</html>
